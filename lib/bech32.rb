@@ -32,9 +32,9 @@ module Bech32
   # @param [String] hrp human-readable part (1 to 83 lowercase characters in the range 33-126).
   # @param [Array<Integer>] data data values (each 0 to 31).
   # @param [Integer] spec encoding spec, see Bech32::Encoding.
-  # @raise [ArgumentError] if hrp or data is invalid.
+  # @raise [ArgumentError] if hrp, data or spec is invalid.
   def encode(hrp, data, spec)
-    validate_encode_args(hrp, data)
+    validate_encode_args(hrp, data, spec)
     checksummed = data + create_checksum(hrp, data, spec)
     hrp + SEPARATOR + checksummed.map{|i|CHARSET[i]}.join
   end
@@ -141,8 +141,9 @@ module Bech32
   # Validate arguments of encode.
   # @param [String] hrp human-readable part.
   # @param [Array<Integer>] data data values.
+  # @param [Integer] spec encoding spec.
   # @raise [ArgumentError]
-  def validate_encode_args(hrp, data)
+  def validate_encode_args(hrp, data, spec)
     raise ArgumentError, 'hrp must be String.' unless hrp.is_a?(String)
     unless hrp.length.between?(1, HRP_MAX_LENGTH)
       raise ArgumentError, "hrp must be between 1 and #{HRP_MAX_LENGTH} characters."
@@ -153,6 +154,9 @@ module Bech32
     raise ArgumentError, 'data must be Array.' unless data.is_a?(Array)
     unless data.all? { |v| v.is_a?(Integer) && v.between?(0, 31) }
       raise ArgumentError, 'data values must be Integer between 0 and 31.'
+    end
+    unless [Encoding::BECH32, Encoding::BECH32M].include?(spec)
+      raise ArgumentError, 'spec must be Bech32::Encoding::BECH32 or Bech32::Encoding::BECH32M.'
     end
   end
 

@@ -46,9 +46,9 @@ module Bech32
   def self.polymod: (Array[Integer] values) -> Integer
 
   # Validate arguments of encode.
-  def self.validate_encode_args: (String hrp, Array[Integer] data) -> void
+  def self.validate_encode_args: (String hrp, Array[Integer] data, Integer spec) -> void
 
   def expand_hrp: (String hrp) -> Array[Integer]
   def polymod: (Array[Integer] values) -> Integer
-  def validate_encode_args: (String hrp, Array[Integer] data) -> void
+  def validate_encode_args: (String hrp, Array[Integer] data, Integer spec) -> void
 end

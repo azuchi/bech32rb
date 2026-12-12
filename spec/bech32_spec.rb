@@ -262,6 +262,11 @@ describe Bech32 do
       to raise_error(ArgumentError, 'data values must be Integer between 0 and 31.')
     expect{Bech32.encode('bc', nil, Bech32::Encoding::BECH32)}.
       to raise_error(ArgumentError, 'data must be Array.')
+    # spec
+    [nil, 0, 3, :bech32m, 'bech32m'].each do |spec|
+      expect{Bech32.encode('bc', valid_data, spec)}.
+        to raise_error(ArgumentError, 'spec must be Bech32::Encoding::BECH32 or Bech32::Encoding::BECH32M.')
+    end
     # boundary values and empty data are valid
     expect(Bech32.decode(Bech32.encode('bc', [0, 31], Bech32::Encoding::BECH32M))).to eq(['bc', [0, 31], Bech32::Encoding::BECH32M])
     expect(Bech32.encode('bc', [], Bech32::Encoding::BECH32)).to eq('bc1gmk9yu')
