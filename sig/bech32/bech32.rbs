@@ -48,7 +48,11 @@ module Bech32
   # Validate arguments of encode.
   def self.validate_encode_args: (String hrp, Array[Integer] data, Integer spec) -> void
 
+  # Validate encoding spec.
+  def self.validate_spec: (Integer spec) -> void
+
   def expand_hrp: (String hrp) -> Array[Integer]
   def polymod: (Array[Integer] values) -> Integer
   def validate_encode_args: (String hrp, Array[Integer] data, Integer spec) -> void
+  def validate_spec: (Integer spec) -> void
 end

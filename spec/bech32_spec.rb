@@ -266,6 +266,13 @@ describe Bech32 do
     [nil, 0, 3, :bech32m, 'bech32m'].each do |spec|
       expect{Bech32.encode('bc', valid_data, spec)}.
         to raise_error(ArgumentError, 'spec must be Bech32::Encoding::BECH32 or Bech32::Encoding::BECH32M.')
+      expect{Bech32.create_checksum('bc', valid_data, spec)}.
+        to raise_error(ArgumentError, 'spec must be Bech32::Encoding::BECH32 or Bech32::Encoding::BECH32M.')
+    end
+    # create_checksum with a valid spec matches the checksum part of encode
+    [Bech32::Encoding::BECH32, Bech32::Encoding::BECH32M].each do |spec|
+      checksum = Bech32.encode('bc', valid_data, spec)[-6..].each_char.map { |c| Bech32::CHARSET.index(c) }
+      expect(Bech32.create_checksum('bc', valid_data, spec)).to eq(checksum)
     end
     # boundary values and empty data are valid
     expect(Bech32.decode(Bech32.encode('bc', [0, 31], Bech32::Encoding::BECH32M))).to eq(['bc', [0, 31], Bech32::Encoding::BECH32M])

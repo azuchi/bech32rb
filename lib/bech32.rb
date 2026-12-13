@@ -72,7 +72,13 @@ module Bech32
   end
 
   # Returns computed checksum values of +hrp+ and +data+
+  # @param [String] hrp human-readable part.
+  # @param [Array<Integer>] data data values.
+  # @param [Integer] spec encoding spec, see Bech32::Encoding.
+  # @return [Array<Integer>] 6 checksum values.
+  # @raise [ArgumentError] if spec is neither Bech32::Encoding::BECH32 nor Bech32::Encoding::BECH32M.
   def create_checksum(hrp, data, spec)
+    validate_spec(spec)
     values = expand_hrp(hrp) + data
     const = (spec == Bech32::Encoding::BECH32M ? Bech32::BECH32M_CONST : 1)
     polymod = polymod(values + [0, 0, 0, 0, 0, 0]) ^ const
@@ -155,6 +161,13 @@ module Bech32
     unless data.all? { |v| v.is_a?(Integer) && v.between?(0, 31) }
       raise ArgumentError, 'data values must be Integer between 0 and 31.'
     end
+    validate_spec(spec)
+  end
+
+  # Validate encoding spec.
+  # @param [Integer] spec encoding spec.
+  # @raise [ArgumentError] if spec is neither Bech32::Encoding::BECH32 nor Bech32::Encoding::BECH32M.
+  def validate_spec(spec)
     unless [Encoding::BECH32, Encoding::BECH32M].include?(spec)
       raise ArgumentError, 'spec must be Bech32::Encoding::BECH32 or Bech32::Encoding::BECH32M.'
     end
@@ -172,6 +185,6 @@ module Bech32
     chk
   end
 
-  private_class_method :polymod, :expand_hrp, :validate_encode_args
+  private_class_method :polymod, :expand_hrp, :validate_encode_args, :validate_spec
 
 end
