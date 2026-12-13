@@ -100,6 +100,9 @@ segwit_addr.addr
 => 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'
 ```
 
+`Bech32::SegwitAddr.new(addr)` accepts only the Bitcoin HRPs (`bc`, `tb` and `bcrt`) and raises `ArgumentError` for any other HRP, so that an address of another chain is not taken for a Bitcoin address by mistake.
+Encoding is not limited: you can set any valid HRP with `segwit_addr.hrp = 'ltc'` to build an address of another chain that uses segwit, but such an address can not be parsed back with `Bech32::SegwitAddr.new`. Use `Bech32.decode` to decode it.
+
 ### Silent payment address
 
 Decode silent payment address.

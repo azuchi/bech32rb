@@ -1,17 +1,23 @@
 module Bech32
 
+  # Segwit address (BIP-173 / BIP-350).
+  #
+  # Parsing (+SegwitAddr.new(addr)+) accepts only the Bitcoin HRPs +bc+, +tb+ and +bcrt+, so that an address
+  # of another chain is not taken for a Bitcoin address by mistake. Encoding (#addr) accepts any valid HRP,
+  # so it can also build addresses of other chains that use segwit (e.g. +ltc+). Such an address can not be
+  # parsed back with +SegwitAddr.new+; decode it with Bech32.decode instead.
   class SegwitAddr
 
     HRP_MAINNET = 'bc'
     HRP_TESTNET = 'tb'
     HRP_REGTEST = 'bcrt'
 
-    attr_accessor :hrp # human-readable part
+    attr_accessor :hrp # human-readable part (default: bc). Any valid HRP can be set; see the class comment.
     attr_accessor :ver # witness version
     attr_accessor :prog # witness program
 
     # @param [String] addr segwit address. If given, it is parsed into hrp, witness version and program.
-    # @raise [ArgumentError] if addr is not a valid segwit address.
+    # @raise [ArgumentError] if addr is not a valid segwit address, or its HRP is not bc, tb or bcrt.
     def initialize(addr = nil)
       @hrp = HRP_MAINNET
       parse_addr(addr) if addr
@@ -49,7 +55,9 @@ module Bech32
     end
 
     # Returns segwit address string which generated from hrp, witness version and witness program.
-    # @raise [ArgumentError] if the witness version or program is invalid.
+    # The HRP is not limited to bc, tb or bcrt, but an address with another HRP can not be parsed
+    # with +SegwitAddr.new+.
+    # @raise [ArgumentError] if the hrp, witness version or program is invalid.
     def addr
       validate_witness(ver, prog)
       spec = (ver == 0 ? Bech32::Encoding::BECH32 : Bech32::Encoding::BECH32M)
