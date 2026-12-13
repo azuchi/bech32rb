@@ -202,6 +202,23 @@ RSpec.describe Bech32::Nostr::NIP19 do
       end
     end
 
+    context 'repeated tlv types' do
+      it 'keeps all entries of a repeated type in order' do
+        id1 = '01' * 32
+        id2 = '02' * 32
+        entries = [
+          Bech32::Nostr::TLVEntry.new(Bech32::Nostr::TLVEntity::TYPE_SPECIAL, id1),
+          Bech32::Nostr::TLVEntry.new(Bech32::Nostr::TLVEntity::TYPE_RELAY, 'wss://a.example'),
+          Bech32::Nostr::TLVEntry.new(Bech32::Nostr::TLVEntity::TYPE_SPECIAL, id2),
+          Bech32::Nostr::TLVEntry.new(Bech32::Nostr::TLVEntity::TYPE_RELAY, 'wss://b.example')
+        ]
+        bech32 = Bech32::Nostr::TLVEntity.new(Bech32::Nostr::NIP19::HRP_EVENT, entries).encode
+        entity = described_class.decode(bech32)
+        expect(entity.entries.map { |e| [e.type, e.value] }).to eq([[0, id1], [1, 'wss://a.example'], [0, id2], [1, 'wss://b.example']])
+        expect(entity.entries.find { |e| e.type == Bech32::Nostr::TLVEntity::TYPE_SPECIAL }.value).to eq(id1)
+      end
+    end
+
     context 'missing required tlv' do
       let(:special) { [Bech32::Nostr::TLVEntity::TYPE_SPECIAL, 32].pack('CC') + ("\x01" * 32).b }
       let(:unknown) { [9, 3].pack('CC') + 'abc' }

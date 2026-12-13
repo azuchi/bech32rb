@@ -139,6 +139,9 @@ module Bech32
       KEY_LENGTH = 32
 
       attr_reader :hrp
+      # TLV entries in the order they appear.
+      # A type may appear more than once (e.g. several relays). NIP-19 says nothing about repeated
+      # special, author or kind entries, so they are all kept as they are; see {.parse}.
       attr_reader :entries
 
       # Initialize TLV entity.
@@ -156,6 +159,12 @@ module Bech32
       end
 
       # Parse TLV entity from data.
+      #
+      # Entries are returned in the order they appear. Unrecognized or unsupported TLV types are ignored
+      # (NIP-19). Repeated entries of the same type are all kept, not only relays: NIP-19 allows several
+      # relays and does not define what to do with repeated special, author or kind entries.
+      # Callers that need a single value should decide which one to use, e.g. the first entry of that type:
+      #   entity.entries.find { |e| e.type == TLVEntity::TYPE_SPECIAL }
       # @param [String] hrp human-readable part.
       # @param [String] data Entity data(binary format).
       # @return [TLVEntity]

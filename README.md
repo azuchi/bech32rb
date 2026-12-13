@@ -168,6 +168,14 @@ entity.encode
 => 'nevent1qqstna2yrezu5wghjvswqqculvvwxsrcvu7uc0f78gan4xqhvz49d9spr9mhxue69uhhyetvv9ujumn0wd68ytn90psk6urvv5pzp978pfzrv6n9xhq5tvenl9e74pklmskh4xw6vxxyp3j8qkke3cez9uxngd'
 ```
 
+`TLVEntity#entries` keeps the TLV entries in the order they appear, and unrecognized or unsupported TLV types are ignored.
+A type can appear more than once. NIP-19 allows several relays, and it does not define what to do with repeated special, author or kind entries, so all of them are kept.
+If you need a single value, pick the entry by type instead of by index, for example the first one:
+
+```ruby
+entity.entries.find { |e| e.type == Bech32::Nostr::TLVEntity::TYPE_SPECIAL }.value
+```
+
 ### CLI
 
 After installing the gem, the `bech32` command will be available. Encoding and decoding features are also available in the cli. 
