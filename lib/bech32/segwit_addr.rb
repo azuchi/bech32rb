@@ -12,6 +12,9 @@ module Bech32
     HRP_TESTNET = 'tb'
     HRP_REGTEST = 'bcrt'
 
+    # Maximum length of a segwit address (BIP-173).
+    MAX_LENGTH = 90
+
     attr_accessor :hrp # human-readable part (default: bc). Any valid HRP can be set; see the class comment.
     attr_accessor :ver # witness version
     attr_accessor :prog # witness program
@@ -57,11 +60,14 @@ module Bech32
     # Returns segwit address string which generated from hrp, witness version and witness program.
     # The HRP is not limited to bc, tb or bcrt, but an address with another HRP can not be parsed
     # with +SegwitAddr.new+.
-    # @raise [ArgumentError] if the hrp, witness version or program is invalid.
+    # @raise [ArgumentError] if the hrp, witness version or program is invalid, or the address is longer than
+    # MAX_LENGTH characters.
     def addr
       validate_witness(ver, prog)
       spec = (ver == 0 ? Bech32::Encoding::BECH32 : Bech32::Encoding::BECH32M)
-      Bech32.encode(hrp, [ver] + Bech32.convert_bits(prog, 8, 5), spec)
+      address = Bech32.encode(hrp, [ver] + Bech32.convert_bits(prog, 8, 5), spec)
+      raise ArgumentError, "Address must be at most #{MAX_LENGTH} characters." if address.length > MAX_LENGTH
+      address
     end
 
     private

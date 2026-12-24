@@ -3,6 +3,7 @@ module Bech32
     HRP_MAINNET: String
     HRP_TESTNET: String
     HRP_REGTEST: String
+    MAX_LENGTH: Integer
 
     attr_accessor hrp: String
     attr_accessor ver: Integer?
