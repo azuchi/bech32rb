@@ -232,6 +232,22 @@ describe Bech32 do
     end
   end
 
+  it 'reject a segwit address longer than 90 characters on encode' do
+    # [program length, longest hrp length that fits in 90 characters]
+    [[2, 78], [20, 50], [32, 30], [40, 18]].each do |prog_length, hrp_length|
+      segwit_addr = Bech32::SegwitAddr.new
+      segwit_addr.ver = 1
+      segwit_addr.prog = [0xab] * prog_length
+      segwit_addr.hrp = 'a' * hrp_length
+      expect(segwit_addr.addr.length).to eq(90)
+      expect(Bech32.decode(segwit_addr.addr)).not_to be_nil
+      segwit_addr.hrp = 'a' * (hrp_length + 1)
+      expect{segwit_addr.addr}.to raise_error(ArgumentError, 'Address must be at most 90 characters.')
+      # the script pubkey does not depend on the hrp
+      expect(segwit_addr.to_script_pubkey).to eq('51' + format('%02x', prog_length) + 'ab' * prog_length)
+    end
+  end
+
   OVER_MAXIMUM_CHARACTER = [
       'lnbc1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdpl2pkx2ctnv5sxxmmwwd5kgetjypeh2ursdae8g6twvus8g6rfwvs8qun0dfjkxaq8rkx3yf5tcsyz3d73gafnh3cax9rn449d9p5uxz9ezhhypd0elx87sjle52x86fux2ypatgddc6k63n7erqz25le42c4u4ecky03ylcqca784w',
       'lnbc1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdpl2pkx2ctnv5sxxmm7s34n6'
