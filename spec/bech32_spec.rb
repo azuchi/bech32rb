@@ -1,4 +1,5 @@
 require 'spec_helper'
+require 'open3'
 
 describe Bech32 do
 
@@ -319,6 +320,14 @@ describe Bech32 do
     expect(Bech32.decode(OVER_MAXIMUM_CHARACTER[1], 91)).not_to be_nil
     # default maximum character
     expect(Bech32.decode('lnbc1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdpl2pkx2ctnv5sxxmwed074')).not_to be_nil
+  end
+
+  it 'defines VERSION after require "bech32"' do
+    # Run without RubyGems and Bundler: Bundler evaluates the gemspec, which already loads bech32/version.
+    lib = File.expand_path('../lib', __dir__)
+    out, _ = Open3.capture2e({ 'RUBYOPT' => nil }, RbConfig.ruby, '--disable-gems', '-I', lib, '-e',
+                            'require "bech32"; print Bech32::VERSION')
+    expect(out).to eq(Bech32::VERSION)
   end
 
 end
