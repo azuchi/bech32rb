@@ -1,3 +1,5 @@
+require 'bech32/version'
+
 module Bech32
 
   module Encoding
